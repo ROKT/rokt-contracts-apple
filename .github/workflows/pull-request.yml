@@ -54,6 +54,6 @@ jobs:
       github.event.pull_request.draft == false
     name: Notify GChat
     needs: [unit-test, podspec-lint]
-    uses: ROKT/rokt-workflows/.github/workflows/oss_pr_opened_notification.yml@main
+    uses: ROKT/rokt-workflows/.github/workflows/oss_pr_opened_notification.yml@0ad580625a32045b0cc54fabdc04188842c5e75b
     secrets:
       gchat_webhook: ${{ secrets.GCHAT_PRS_MOBILE_INTEGRATION_CHANNEL_WEBHOOK }}
