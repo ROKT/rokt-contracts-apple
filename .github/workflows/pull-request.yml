@@ -39,21 +39,12 @@ jobs:
       - name: Run unit tests
         run: swift test --enable-code-coverage
 
-  podspec-lint:
-    runs-on: macos-15
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Lint podspec
-        run: pod lib lint RoktContracts.podspec --allow-warnings --verbose
-
   pr-notify:
     if: >
       github.event_name == 'pull_request' &&
       github.event.pull_request.draft == false
     name: Notify GChat
-    needs: [unit-test, podspec-lint]
+    needs: unit-test
     uses: ROKT/rokt-workflows/.github/workflows/oss_pr_opened_notification.yml@0ad580625a32045b0cc54fabdc04188842c5e75b
     secrets:
       gchat_webhook: ${{ secrets.GCHAT_PRS_MOBILE_INTEGRATION_CHANNEL_WEBHOOK }}

@@ -25,7 +25,9 @@ Then add `"RoktContracts"` to the target's dependencies:
 ),
 ```
 
-### CocoaPods
+### CocoaPods (previously published versions only)
+
+Use Swift Package Manager to install new releases. The instructions below apply only to versions already published to CocoaPods.
 
 Add the pod to your `Podfile`:
 
