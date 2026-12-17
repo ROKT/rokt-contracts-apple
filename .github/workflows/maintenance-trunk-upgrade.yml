@@ -8,13 +8,55 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   trunk-upgrade:
     name: Run trunk upgrade
-    uses: ROKT/rokt-workflows/.github/workflows/trunk-upgrade.yml@1859338d7c2c2b873233505c751acbf09fb218d5 # main
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Generate GitHub App token
+        id: generate-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.SDK_RELEASE_GITHUB_CLIENT_ID }}
+          private-key: ${{ secrets.SDK_RELEASE_GITHUB_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: rokt-contracts-apple
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Trunk Upgrade
+        id: trunk-upgrade
+        uses: trunk-io/trunk-action/upgrade@e1234e67a86010d61ddac8d8ebf4b783e2ffd2fa # v2.0.0
+        with:
+          base: ${{ github.ref_name }}
+          github-token: ${{ steps.generate-token.outputs.token }}
+
+      - name: Output Summary
+        env:
+          PULL_REQUEST_OPERATION: ${{ steps.trunk-upgrade.outputs.pull-request-operation }}
+          PULL_REQUEST_URL: ${{ steps.trunk-upgrade.outputs.pull-request-url }}
+        run: |
+          if [ -n "$PULL_REQUEST_URL" ]; then
+            echo "## Trunk Upgrade Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo "A trunk upgrade was performed and changes were detected in \`.trunk/trunk.yaml\`." >> "$GITHUB_STEP_SUMMARY"
+            if [ "$PULL_REQUEST_OPERATION" = "updated" ]; then
+              echo "The existing pull request was updated: $PULL_REQUEST_URL" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "A pull request was created: $PULL_REQUEST_URL" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "## Trunk Upgrade Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo "No changes were detected in \`.trunk/trunk.yaml\` during the upgrade process." >> "$GITHUB_STEP_SUMMARY"
+            echo "Your trunk configuration is up to date!" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   trunk-check:
     name: Trunk code check
@@ -22,6 +64,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Trunk Check
         uses: trunk-io/trunk-action@e1234e67a86010d61ddac8d8ebf4b783e2ffd2fa # v2.0.0
         with:
