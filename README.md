@@ -12,7 +12,7 @@ Add the dependency to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ROKT/rokt-contracts-apple.git", from: "1.0.0"),
+    .package(url: "https://github.com/ROKT/rokt-contracts-apple.git", from: "2.1.0"),
 ]
 ```
 
@@ -32,7 +32,7 @@ Use Swift Package Manager to install new releases. The instructions below apply 
 Add the pod to your `Podfile`:
 
 ```ruby
-pod 'RoktContracts', '~> 1.0'
+pod 'RoktContracts', '~> 2.1'
 ```
 
 Then run:
